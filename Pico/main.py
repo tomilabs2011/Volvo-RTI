@@ -262,4 +262,3 @@ async def media_buttons():
         await asyncio.sleep(0.01)
 
 asyncio.run(asyncio.gather(screen_open(),  media_buttons()))
-#testing
