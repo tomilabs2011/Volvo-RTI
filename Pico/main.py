@@ -45,9 +45,16 @@ print("Listening for CAN messages...")
 power_relay = digitalio.DigitalInOut(board.GP2)
 power_relay.direction = digitalio.Direction.OUTPUT
 
+video_relay = digitalio.DigitalInOut(board.GP5)
+video_relay.direction = digitalio.Direction.OUTPUT
+
 acc_key = digitalio.DigitalInOut(board.GP3)
 acc_key.direction = digitalio.Direction.INPUT
 acc_key.pull = digitalio.Pull.UP
+
+rev = digitalio.DigitalInOut(board.GP4)
+rev.direction = digitalio.Direction.INPUT
+rev.pull = digitalio.Pull.UP
 
 
 
@@ -82,6 +89,15 @@ async def screen_open():
             await asyncio.sleep(0.1)
         else:
             await asyncio.sleep(0.1)
+
+async def rev_switch():
+    #switches the screen to reverse camera when rev is on
+    while True:
+        if rev.value==False:
+            video_relay.value=True
+        else:
+            video_relay.value=False
+        await asyncio.sleep(0.05)
 
 #the part that checks the can for media buttons
 async def media_buttons():
@@ -261,4 +277,4 @@ async def media_buttons():
 
         await asyncio.sleep(0.01)
 
-asyncio.run(asyncio.gather(screen_open(),  media_buttons()))
+asyncio.run(asyncio.gather(screen_open(), rev_switch(), media_buttons()))
