@@ -21,7 +21,7 @@ sensor = None #adafruit_bh1750.BH1750(i2c)
 
 #sleep things
 last_can=time.monotonic()
-is_shutting_down = False # Simple flag to track if we are currently executing shutdown logic
+is_shutting_down = False 
 
 led = digitalio.DigitalInOut(board.LED)
 led.direction = digitalio.Direction.OUTPUT
@@ -52,23 +52,17 @@ acc_key = digitalio.DigitalInOut(board.GP3)
 acc_key.direction = digitalio.Direction.INPUT
 acc_key.pull = digitalio.Pull.UP
 
-rev = digitalio.DigitalInOut(board.GP4)
-rev.direction = digitalio.Direction.INPUT
-rev.pull = digitalio.Pull.UP
-
-
-
-
+rev_light = digitalio.DigitalInOut(board.GP4)
+rev_light.direction = digitalio.Direction.INPUT
+rev_light.pull = digitalio.Pull.UP
 
 #basic part what brings the screen up
-#1st byte should be 0x45, this sets the screen to PAL
+#1st byte should be 0x4C, this sets the screen to NTSC, or it can be 0x45 for PAL
 #2nd byte is the brightness, set it accordingly
 #3rd byte should be 0x83, this enables the screen, 0x46 for screen off
 
 brightness=[0x20, 0x61, 0x62, 0x23, 0x64, 0x25, 0x26, 0x67, 0x68, 0x29, 0x2A, 0x2C, 0x6B, 0x6D, 0x6E, 0x2F]
 
-#manual brightness. index into the brightness list above.
-#Yes button on the wheel = brighter, No button = dimmer.
 #the list is byte for byte the same as Volve's brightness_levels[] (Volve.ino:19).
 #Volve feeds it 0-13 from the can +2, so the range a real RTI uses is 2..15.
 screen_level=15                        # start at max, same as the old code did
@@ -80,8 +74,7 @@ async def screen_open():
     while True:
         if acc_key.value==False:
             level=screen_level
-
-            uart.write(bytes([0x45]))
+            uart.write(bytes([0x4C]))
             await asyncio.sleep(0.1)
             uart.write(bytes([brightness[level]]))
             await asyncio.sleep(0.1)
@@ -90,13 +83,13 @@ async def screen_open():
         else:
             await asyncio.sleep(0.1)
 
-async def rev_switch():
-    #switches the screen to reverse camera when rev is on
+async def rev_cam_switching():
     while True:
-        if rev.value==False:
-            video_relay.value=True
+        if rev_light.value == False:
+            video_relay.value = True
+            last_rev=time.monotonic()
         else:
-            video_relay.value=False
+            video_relay.value = False
         await asyncio.sleep(0.05)
 
 #the part that checks the can for media buttons
@@ -277,4 +270,4 @@ async def media_buttons():
 
         await asyncio.sleep(0.01)
 
-asyncio.run(asyncio.gather(screen_open(), rev_switch(), media_buttons()))
+asyncio.run(asyncio.gather(screen_open(), rev_cam_switching(), media_buttons()))
