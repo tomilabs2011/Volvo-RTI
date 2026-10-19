@@ -18,6 +18,7 @@ import busio
 #i2c = busio.I2C(board.GP21, board.GP20)
 sensor = None #adafruit_bh1750.BH1750(i2c)
 
+screen_down=False
 
 #sleep things
 last_can=time.monotonic()
@@ -49,10 +50,6 @@ acc_key = digitalio.DigitalInOut(board.GP3)
 acc_key.direction = digitalio.Direction.INPUT
 acc_key.pull = digitalio.Pull.UP
 
-
-
-
-
 #basic part what brings the screen up
 #1st byte should be 0x45, this sets the screen to PAL
 #2nd byte is the brightness, set it accordingly
@@ -71,6 +68,8 @@ screen_level_max=len(brightness)-1     # 15
 async def screen_open():
     #opens the screen on command
     while True:
+        while screen_down==True: 
+            break
         if acc_key.value==False:
             level=screen_level
 
@@ -104,7 +103,6 @@ async def media_buttons():
     dpad_left_btn=False
     repeat_at=time.monotonic()
     while True:
-
         msg = listener.receive()
         #print("a")
         if msg is not None:
@@ -126,7 +124,6 @@ async def media_buttons():
                         print("Right arrow pressed!")
                         hid_press(Keycode.N)
                         right_arrow=True
-
                 if cmd=="40407e":
                     if not left_arrow:
                         print("Left arrow pressed!")
@@ -221,6 +218,14 @@ async def media_buttons():
                     dpad_down_btn=False
                     dpad_right_btn=False
                     dpad_left_btn=False
+        if cruise_minus_btn.value==True and volume_down.value==True:
+            cruise_minus_btn=False
+            volume_down=False
+            screen_down=True
+        if cruise_plus_btn.value==True and volume_up.value==True:
+            cruise_plus_btn=False
+            volume_up=False
+            screen_down=False
 
         # print(last_can, time.monotonic())
         if time.monotonic() > last_can+10 and not is_shutting_down:
@@ -261,4 +266,4 @@ async def media_buttons():
 
         await asyncio.sleep(0.01)
 
-asyncio.run(asyncio.gather(screen_open(),  media_buttons()))
+asyncio.run(asyncio.gather(screen_open(),  media_buttons()))    
