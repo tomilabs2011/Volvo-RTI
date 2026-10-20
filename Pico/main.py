@@ -3,13 +3,10 @@ import busio
 import digitalio
 import time
 import asyncio
-
 from adafruit_mcp2515 import MCP2515
 from adafruit_mcp2515.canio import Listener
 from adafruit_mcp2515.canio import Match
 from adafruit_hid.keycode import Keycode
-
-
 from hal2 import *
 
 # light sensor
@@ -17,7 +14,6 @@ import adafruit_bh1750
 import busio
 #i2c = busio.I2C(board.GP21, board.GP20)
 sensor = None #adafruit_bh1750.BH1750(i2c)
-
 
 #sleep things
 last_can=time.monotonic()
@@ -35,7 +31,6 @@ mcp = MCP2515(spi, cs, baudrate=250000)
 filter_rules = [
     Match(0x404066, extended=True)
 ]
-
 listener = mcp.listen(matches=filter_rules,timeout=0.1)
 
 #uart setup for screen serial, speed should be 2400 for our car
@@ -113,13 +108,11 @@ async def media_buttons():
     dpad_left_btn=False
     repeat_at=time.monotonic()
     while True:
-
         msg = listener.receive()
         #print("a")
         if msg is not None:
             # Message received!
             last_can=time.monotonic()
-
             if power_relay.value==False:
                 power_relay.value=True
                 dbg_led.value=True
@@ -135,7 +128,6 @@ async def media_buttons():
                         print("Right arrow pressed!")
                         hid_press(Keycode.N)
                         right_arrow=True
-
                 if cmd=="40407e":
                     if not left_arrow:
                         print("Left arrow pressed!")
@@ -230,7 +222,6 @@ async def media_buttons():
                     dpad_down_btn=False
                     dpad_right_btn=False
                     dpad_left_btn=False
-
         # print(last_can, time.monotonic())
         if time.monotonic() > last_can+10 and not is_shutting_down:
             is_shutting_down = True
@@ -256,8 +247,8 @@ async def media_buttons():
             while True:
                 msg = listener.receive()
                 if msg is not None:
-                    last_can = time.monotonic() # Instantly update timestamp on wake up
-                    is_shutting_down = False    # Allow future shutdowns to trigger
+                    last_can = time.monotonic()
+                    is_shutting_down = False 
                     break
                 # slow blink while sleeping
                 if time.monotonic()-slow_timer>10:
@@ -265,9 +256,6 @@ async def media_buttons():
                     dbg_led.value=True
                     await asyncio.sleep(0.1)
                     dbg_led.value=False
-
                 await asyncio.sleep(0.1)
-
         await asyncio.sleep(0.01)
-
 asyncio.run(asyncio.gather(screen_open(), rev_cam_switching(), media_buttons()))
