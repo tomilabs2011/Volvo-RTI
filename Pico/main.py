@@ -100,6 +100,8 @@ async def media_buttons():
     cruise_off_btn=False
     cruise_plus_btn=False
     cruise_minus_btn=False
+    volume_up_btn=False
+    volume_down_btn=False
     dpad_enter_btn=False
     dpad_back_btn=False
     dpad_up_btn=False
@@ -165,6 +167,14 @@ async def media_buttons():
                     if not cruise_minus_btn:
                         print("Cruise minus button pressed!")
                         cruise_minus_btn=True
+                if cmd=="404077":
+                    if not volume_up_btn:
+                        print("Cruise minus button pressed!")
+                        volume_up_btn=True
+                if cmd=="40407b":
+                    if not volume_down_btn:
+                        print("Cruise minus button pressed!")
+                        volume_down_btn=True
                 if cmd=="40607f":
                     if not dpad_enter_btn:
                         print("DPAD enter button pressed!")
@@ -216,6 +226,8 @@ async def media_buttons():
                     cruise_off_btn=False
                     cruise_plus_btn=False
                     cruise_minus_btn=False
+                    volume_up_btn=False
+                    volume_down_btn=False
                     dpad_enter_btn=False
                     dpad_back_btn=False
                     dpad_up_btn=False
