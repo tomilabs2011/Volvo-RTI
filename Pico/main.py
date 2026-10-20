@@ -29,7 +29,9 @@ spi = busio.SPI(board.GP18, MOSI=board.GP19, MISO=board.GP16)
 mcp = MCP2515(spi, cs, baudrate=250000)
 
 filter_rules = [
-    Match(0x404066, extended=True)
+    #added the address of the indicator stalk, but not sure about that, if it doent work, remove "0x000c,"
+    #from the next line and hopefully things are back to normal.
+    Match(0x404066, 0x000c, extended=True)
 ]
 listener = mcp.listen(matches=filter_rules,timeout=0.1)
 
@@ -77,6 +79,12 @@ async def screen_open():
             await asyncio.sleep(0.1)
         else:
             await asyncio.sleep(0.1)
+
+async def screen_close():
+    #hopefully closes the screen on command, but may just break the whole code.
+    while True:
+        uart.write(bytes([0x00]))
+        await asyncio.sleep(0.1)
 
 async def rev_cam_switching():
     while True:
@@ -234,6 +242,9 @@ async def media_buttons():
                     dpad_down_btn=False
                     dpad_right_btn=False
                     dpad_left_btn=False
+            if cruise_minus_btn.value==True and volume_down_btn.value==True:
+                #perhaps cloes the screen by sending 0x00 to the uart, but may just break the whole code.
+                screen_close()
         # print(last_can, time.monotonic())
         if time.monotonic() > last_can+10 and not is_shutting_down:
             is_shutting_down = True
