@@ -57,9 +57,7 @@ rev_light.pull = digitalio.Pull.UP
 #1st byte should be 0x4C, this sets the screen to NTSC, or it can be 0x45 for PAL
 #2nd byte is the brightness, set it accordingly
 #3rd byte should be 0x83, this enables the screen, 0x46 for screen off
-
 brightness=[0x20, 0x61, 0x62, 0x23, 0x64, 0x25, 0x26, 0x67, 0x68, 0x29, 0x2A, 0x2C, 0x6B, 0x6D, 0x6E, 0x2F]
-
 #the list is byte for byte the same as Volve's brightness_levels[] (Volve.ino:19).
 #Volve feeds it 0-13 from the can +2, so the range a real RTI uses is 2..15.
 screen_level=15                        # start at max, same as the old code did
@@ -281,4 +279,4 @@ async def media_buttons():
                     dbg_led.value=False
                 await asyncio.sleep(0.1)
         await asyncio.sleep(0.01)
-asyncio.run(asyncio.gather(screen_open(), rev_cam_switching(), media_buttons()))
+asyncio.run(asyncio.gather(screen_open(), screen_close(), rev_cam_switching(), media_buttons()))
