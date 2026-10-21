@@ -112,16 +112,13 @@ async def media_buttons():
     repeat_at=time.monotonic()
     while True:
         msg = listener.receive()
-        #print("a")
         if msg is not None:
-            # Message received!
             last_can=time.monotonic()
             if power_relay.value==False:
                 power_relay.value=True
                 dbg_led.value=True
                 time.sleep(3)
                 hid_start()
-            #print("message")
             led.value=True
             #print(f"ID: {hex(msg.id)} Data: {msg.data} Ext: {msg.extended}")
             if msg.id==0x404066:
@@ -217,7 +214,6 @@ async def media_buttons():
                             hid_press(Keycode.ONE)
                             repeat_at=time.monotonic()+0.05
                 if cmd=="40407f":
-                    #print("Released!")
                     right_arrow=False
                     left_arrow=False
                     yes_btn=False
@@ -238,10 +234,9 @@ async def media_buttons():
             if cruise_minus_btn.value==True and volume_down_btn.value==True:
                 #perhaps cloes the screen by sending 0x00 to the uart, but may just break the whole code.
                 screen_close()
-        # print(last_can, time.monotonic())
         if time.monotonic() > last_can+10 and not is_shutting_down:
             is_shutting_down = True
-            print("calling shutdown")
+            print("Shutting down...")
             dbg_flash(2)
             hid_press_ctrlaltdel()
             await asyncio.sleep(1)
