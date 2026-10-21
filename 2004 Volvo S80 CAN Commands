@@ -1,0 +1,28 @@
+Steering wheel:
+nothing 40407f
+right arrow 40407d
+left arrow 40407e
+vol up 404077
+vol down 40407b
+yes 40406f
+no40405f
+cruise 41407f
+cruise resume 48407f
+cruise off 50407f
+cruise plus 42407f
+cruise minus 44407f
+dpad enter 40607f
+dpad back 40507f
+dpad up 40487f
+dpad down 40447f
+dpad right 40417f
+dpad left 40427f
+
+Indicator stalk:
+nothing 9080000c0
+indicator left 948000c0
+indicator right 94808000c0
+reflector 90b000c0
+read b08000c0
+reset d08000c0
+dim off 908000c3

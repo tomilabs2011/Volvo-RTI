@@ -29,7 +29,9 @@ spi = busio.SPI(board.GP18, MOSI=board.GP19, MISO=board.GP16)
 mcp = MCP2515(spi, cs, baudrate=250000)
 
 filter_rules = [
-    Match(0x404066, extended=True)
+    #added the address of the indicator stalk, but not sure about that, if it doent work, remove "0x000c,"
+    #from the next line and hopefully things are back to normal.
+    Match(0x404066, 0x000c, extended=True)
 ]
 listener = mcp.listen(matches=filter_rules,timeout=0.1)
 
@@ -55,9 +57,7 @@ rev_light.pull = digitalio.Pull.UP
 #1st byte should be 0x4C, this sets the screen to NTSC, or it can be 0x45 for PAL
 #2nd byte is the brightness, set it accordingly
 #3rd byte should be 0x83, this enables the screen, 0x46 for screen off
-
 brightness=[0x20, 0x61, 0x62, 0x23, 0x64, 0x25, 0x26, 0x67, 0x68, 0x29, 0x2A, 0x2C, 0x6B, 0x6D, 0x6E, 0x2F]
-
 #the list is byte for byte the same as Volve's brightness_levels[] (Volve.ino:19).
 #Volve feeds it 0-13 from the can +2, so the range a real RTI uses is 2..15.
 screen_level=15                        # start at max, same as the old code did
@@ -77,6 +77,12 @@ async def screen_open():
             await asyncio.sleep(0.1)
         else:
             await asyncio.sleep(0.1)
+
+async def screen_close():
+    #hopefully closes the screen on command, but may just break the whole code.
+    while True:
+        uart.write(bytes([0x00]))
+        await asyncio.sleep(0.1)
 
 async def rev_cam_switching():
     while True:
@@ -234,6 +240,9 @@ async def media_buttons():
                     dpad_down_btn=False
                     dpad_right_btn=False
                     dpad_left_btn=False
+            if cruise_minus_btn.value==True and volume_down_btn.value==True:
+                #perhaps cloes the screen by sending 0x00 to the uart, but may just break the whole code.
+                screen_close()
         # print(last_can, time.monotonic())
         if time.monotonic() > last_can+10 and not is_shutting_down:
             is_shutting_down = True
@@ -270,4 +279,4 @@ async def media_buttons():
                     dbg_led.value=False
                 await asyncio.sleep(0.1)
         await asyncio.sleep(0.01)
-asyncio.run(asyncio.gather(screen_open(), rev_cam_switching(), media_buttons()))
+asyncio.run(asyncio.gather(screen_open(), screen_close(), rev_cam_switching(), media_buttons()))
