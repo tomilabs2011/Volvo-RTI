@@ -10,10 +10,10 @@ from adafruit_hid.keycode import Keycode
 from hal2 import *
 
 # light sensor
-import adafruit_bh1750
-import busio
+#import adafruit_bh1750
+#import busio
 #i2c = busio.I2C(board.GP21, board.GP20)
-sensor = None #adafruit_bh1750.BH1750(i2c)
+#sensor = None #adafruit_bh1750.BH1750(i2c)
 
 #sleep things
 last_can=time.monotonic()
@@ -39,24 +39,20 @@ listener = mcp.listen(matches=filter_rules,timeout=0.1)
 uart = busio.UART(board.GP0, board.GP1, baudrate=2400)
 print("Listening for CAN messages...")
 
+#relays and inputs setup, video, power, acc, rev
 power_relay = digitalio.DigitalInOut(board.GP2)
 power_relay.direction = digitalio.Direction.OUTPUT
-
 video_relay = digitalio.DigitalInOut(board.GP5)
 video_relay.direction = digitalio.Direction.OUTPUT
-
 acc_key = digitalio.DigitalInOut(board.GP3)
 acc_key.direction = digitalio.Direction.INPUT
 acc_key.pull = digitalio.Pull.UP
-
 rev_light = digitalio.DigitalInOut(board.GP4)
 rev_light.direction = digitalio.Direction.INPUT
 rev_light.pull = digitalio.Pull.UP
 
-#basic part what brings the screen up
-#1st byte should be 0x4C, this sets the screen to NTSC, or it can be 0x45 for PAL
-#2nd byte is the brightness, set it accordingly
-#3rd byte should be 0x83, this enables the screen, 0x46 for screen off
+#basic screen things, screen up, down, brightness, and mode, current is ntsc because the reverse camera
+#1st byte should be 0x4C for NTSC, 0x45 for PAL, third byte is the write byte, 0x83
 brightness=[0x20, 0x61, 0x62, 0x23, 0x64, 0x25, 0x26, 0x67, 0x68, 0x29, 0x2A, 0x2C, 0x6B, 0x6D, 0x6E, 0x2F]
 #the list is byte for byte the same as Volve's brightness_levels[] (Volve.ino:19).
 #Volve feeds it 0-13 from the can +2, so the range a real RTI uses is 2..15.
@@ -65,7 +61,6 @@ screen_level_min=2                     # set to 0 if you want the two darkest st
 screen_level_max=len(brightness)-1     # 15
 
 async def screen_open():
-    #opens the screen on command
     while True:
         if acc_key.value==False:
             level=screen_level
