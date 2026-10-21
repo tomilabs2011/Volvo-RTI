@@ -109,6 +109,8 @@ async def media_buttons():
     dpad_down_btn=False
     dpad_right_btn=False
     dpad_left_btn=False
+    indicator_left=False
+    indicator_right=False
     repeat_at=time.monotonic()
     while True:
         msg = listener.receive()
@@ -231,6 +233,13 @@ async def media_buttons():
                     dpad_down_btn=False
                     dpad_right_btn=False
                     dpad_left_btn=False
+            #trying to read the indicator stalk, with the newly added, non-tested filter rule
+            #maybe i need to change the filter somehow, it probably won't work
+            #note to self: worth redoing the can sniffing for the indicator stalks
+            #because currently, it is kinda uncertain, read CAN commands txt file to see what i mean.
+            if msg.id==0x000c:
+                indicator_cmd=msg.data.hex()[-6:]
+
             if cruise_minus_btn.value==True and volume_down_btn.value==True:
                 #perhaps cloes the screen by sending 0x00 to the uart, but may just break the whole code.
                 screen_close()
