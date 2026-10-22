@@ -1,0 +1,82 @@
+# Raspberry Pi 4B - Hudiy head unit
+# Video: composite PAL out of the 3.5 mm AV jack (HDMI is disabled)
+# OS:    Raspberry Pi OS Bookworm / Trixie 64-bit -> full KMS graphics stack
+#
+# PAL/NTSC and the picture size are set in /boot/firmware/cmdline.txt,
+# not here - see the block at the bottom.
+
+# --- Optional hardware interfaces (uncomment if needed) ---
+#dtparam=i2c_arm=on
+#dtparam=i2s=on
+#dtparam=spi=on
+
+# Analog audio (same 3.5 mm jack as the composite video signal).
+# Leave on even with a USB DAC - it costs nothing.
+dtparam=audio=on
+
+# Automatically detect cameras and DSI displays
+camera_auto_detect=1
+display_auto_detect=1
+
+# Automatically load initramfs files, if found
+auto_initramfs=1
+
+# --- Graphics: full KMS driver with the composite (VEC) encoder ---
+# ",composite" turns on the analog TV encoder. On a Pi 4 this shuts down
+# every other display output, i.e. both HDMI ports go dead.
+dtoverlay=vc4-kms-v3d,composite
+max_framebuffers=2
+
+# Composite is disabled by default on the Pi 4 because the TV clock costs a
+# little system performance. This switches it on (and disables HDMI).
+enable_tvout=1
+
+# Firmware must not push a video= mode onto the kernel command line, so that
+# KMS/our own cmdline.txt setting decides the mode.
+disable_fw_kms_setup=1
+
+# Run in 64-bit mode
+arm_64bit=1
+
+# No firmware overscan compensation - underscan is done with the margin_*
+# options in cmdline.txt instead
+disable_overscan=1
+
+# Run as fast as firmware / board allows
+arm_boost=1
+
+[cm4]
+otg_mode=1
+
+[cm5]
+dtoverlay=dwc2,dr_mode=host
+
+[all]
+# Serial console on GPIO14/15 for debugging
+enable_uart=1
+disable_splash=1
+
+# Clean shutdown when GPIO4 (header pin 7) is pulled to GND
+dtoverlay=gpio-shutdown,gpio_pin=4
+
+# Hudiy: uncomment if hands-free calls drop out or dmesg shows
+# "hci0: hardware error 0x00"
+#dtoverlay=miniuart-bt
+
+# ---------------------------------------------------------------------------
+# /boot/firmware/cmdline.txt  (ONE single line - already set):
+#
+#   vc4.tv_norm=PAL video=Composite-1:720x576@50ie,margin_left=16,
+#   margin_right=16,margin_top=12,margin_bottom=12
+#
+# Tuning:
+#   - black bars round the picture -> lower the margin_* values towards 0
+#   - Hudiy edges/clock cut off    -> raise them (try 24 / 24 / 16 / 16)
+#   - no colour / rolling picture  -> vc4.tv_norm=NTSC with
+#                                     video=Composite-1:720x480@60ie,...
+#   - interlace shimmer            -> try 720x288@50pe (288p); sharper on a
+#                                     low-line panel, but some scalers
+#                                     refuse it - fall back to 576i
+#
+# Norms: NTSC, NTSC-J, NTSC-443, PAL, PAL-M, PAL-N, PAL60, SECAM
+# ---------------------------------------------------------------------------
